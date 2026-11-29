@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clínica Elysarah | Sistema de Gestión de Citas Médicas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- VISTA 1: LOGIN -->
+  <section id="vista-login" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge">CE</div>
+      <h1>Clínica Elysarah</h1>
+      <p class="subtitle">Portal de Gestión de Citas y Atención Médica</p>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-usuario">Usuario institucional</label>
+          <input type="text" id="login-usuario" value="recepcion.elysarah" required />
+        </div>
+        <div class="form-group">
+          <label for="login-clave">Contraseña</label>
+          <input type="password" id="login-clave" value="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Ingresar al sistema</button>
+      </form>
+
+      <p class="login-note">Sistema integrado con arquitectura Java DAO y base de datos relacional MySQL (<code>clinica_citas</code>).</p>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="app-layout hidden">
+    
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge small">CE</div>
+        <div>
+          <strong>Clínica Elysarah</strong>
+          <span>Gestión Médica</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-target="panel">Panel principal</button>
+        <button class="nav-item" data-target="pacientes">Pacientes</button>
+        <button class="nav-item" data-target="registrar-paciente">Registrar paciente</button>
+        <button class="nav-item" data-target="agendar-cita">Agendar cita</button>
+        <button class="nav-item" data-target="lista-citas">Lista de citas</button>
+        <button class="nav-item" data-target="historial">Historial de atención</button>
+        <button class="nav-item" data-target="medicos">Médicos y consultorios</button>
+        <button class="nav-item nav-video" data-target="video-demo">Video demostración</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-cerrar-sesion" class="btn btn-outline btn-block">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <div class="main-area">
+      <header class="topbar">
+        <h2 id="titulo-vista">Panel principal</h2>
+        <div class="user-pill">
+          <span>Clínica Elysarah (Recepción)</span>
+        </div>
+      </header>
+
+      <main class="content-container">
+
+        <!-- 2. PANEL PRINCIPAL -->
+        <section id="panel" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Citas programadas hoy</span>
+              <strong class="kpi-value text-blue" id="kpi-programadas">2</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pacientes atendidos</span>
+              <strong class="kpi-value text-green" id="kpi-atendidas">2</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Citas canceladas</span>
+              <strong class="kpi-value text-red" id="kpi-canceladas">1</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Consultorios activos</span>
+              <strong class="kpi-value">3</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Resumen operativo — Clínica Elysarah</h3>
+              <button class="btn btn-primary" data-jump="agendar-cita">+ Agendar nueva cita</button>
+            </div>
+            <p class="text-muted">
+              Plataforma web desarrollada para optimizar la asignación de citas médicas, el registro de pacientes, el seguimiento clínico y la disponibilidad de médicos y consultorios en Clínica Elysarah.
+            </p>
+            <div class="quick-actions">
+              <button class="btn btn-outline" data-jump="registrar-paciente">Registrar paciente nuevo</button>
+              <button class="btn btn-outline" data-jump="lista-citas">Ver agenda del día</button>
+              <button class="btn btn-success" data-jump="video-demo">Ver video demostración del proyecto</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PACIENTES -->
+        <section id="pacientes" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Directorio de pacientes</h3>
+              <button class="btn btn-primary" data-jump="registrar-paciente">+ Nuevo paciente</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Documento</th>
+                    <th>Nombre completo</th>
+                    <th>Teléfono</th>
+                    <th>EPS</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-pacientes">
+                  <tr>
+                    <td>1004626789</td>
+                    <td>Juan Marín Cardoso</td>
+                    <td>315 489 2210</td>
+                    <td>Nueva EPS</td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Ver historial</button></td>
+                  </tr>
+                  <tr>
+                    <td>1088123456</td>
+                    <td>Laura Gómez Ríos</td>
+                    <td>312 740 8891</td>
+                    <td>Sura</td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Ver historial</button></td>
+                  </tr>
+                  <tr>
+                    <td>79854120</td>
+                    <td>Carlos Pérez Mendoza</td>
+                    <td>300 612 4409</td>
+                    <td>Sanitas</td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Ver historial</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. REGISTRAR PACIENTE -->
+        <section id="registrar-paciente" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrar nuevo paciente</h3>
+            </div>
+            <form id="form-paciente" class="form-grid">
+              <div class="form-group">
+                <label for="pac-doc">Número de documento</label>
+                <input type="text" id="pac-doc" placeholder="Ej. 1088990011" required />
+              </div>
+              <div class="form-group">
+                <label for="pac-nombre">Nombre completo</label>
+                <input type="text" id="pac-nombre" placeholder="Ej. Mariana Torres Díaz" required />
+              </div>
+              <div class="form-group">
+                <label for="pac-tel">Teléfono de contacto</label>
+                <input type="text" id="pac-tel" placeholder="Ej. 318 555 0199" required />
+              </div>
+              <div class="form-group">
+                <label for="pac-eps">EPS / Aseguradora</label>
+                <select id="pac-eps" required>
+                  <option value="Sura">Sura</option>
+                  <option value="Nueva EPS">Nueva EPS</option>
+                  <option value="Sanitas">Sanitas</option>
+                  <option value="Compensar">Compensar</option>
+                </select>
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-success">Guardar paciente</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. AGENDAR CITA -->
+        <section id="agendar-cita" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Agendar nueva cita médica</h3>
+            </div>
+            <form id="form-cita" class="form-grid">
+              <div class="form-group">
+                <label for="cita-paciente">Paciente</label>
+                <input type="text" id="cita-paciente" placeholder="Nombre del paciente" required />
+              </div>
+              <div class="form-group">
+                <label for="cita-medico">Médico especialista</label>
+                <select id="cita-medico" required>
+                  <option value="Dra. Camila Villa">Dra. Camila Villa — Pediatría</option>
+                  <option value="Dr. Juan C. Villa">Dr. Juan C. Villa — Medicina General</option>
+                  <option value="Dr. Alejandro Villa">Dr. Alejandro Villa — Cardiología</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cita-consultorio">Consultorio</label>
+                <select id="cita-consultorio" required>
+                  <option value="Cons. 101">Cons. 101 (Piso 1)</option>
+                  <option value="Cons. 102">Cons. 102 (Piso 1)</option>
+                  <option value="Cons. 103">Cons. 103 (Piso 2)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cita-hora">Hora de atención</label>
+                <input type="time" id="cita-hora" value="14:30" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-success">Confirmar cita</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 6. LISTA DE CITAS -->
+        <section id="lista-citas" class="view-section">
+          <div class="card">
+            <div class="toolbar">
+              <button class="btn btn-primary" data-jump="agendar-cita">+ Nueva cita</button>
+              <select id="filtro-estado" class="filter-select">
+                <option value="TODOS">Todos los estados</option>
+                <option value="PROGRAMADA">Programadas</option>
+                <option value="ATENDIDA">Atendidas</option>
+                <option value="CANCELADA">Canceladas</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Paciente</th>
+                    <th>Médico</th>
+                    <th>Consultorio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-citas">
+                  <tr data-estado="PROGRAMADA">
+                    <td>08:30</td>
+                    <td>Carlos Pérez Mendoza</td>
+                    <td>Dra. Camila Villa</td>
+                    <td>Cons. 101</td>
+                    <td><span class="badge badge-blue">PROGRAMADA</span></td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Historial</button></td>
+                  </tr>
+                  <tr data-estado="ATENDIDA">
+                    <td>10:00</td>
+                    <td>Laura Gómez Ríos</td>
+                    <td>Dr. Juan C. Villa</td>
+                    <td>Cons. 102</td>
+                    <td><span class="badge badge-green">ATENDIDA</span></td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Historial</button></td>
+                  </tr>
+                  <tr data-estado="CANCELADA">
+                    <td>11:15</td>
+                    <td>Juan Marín Cardoso</td>
+                    <td>Dr. Alejandro Villa</td>
+                    <td>Cons. 103</td>
+                    <td><span class="badge badge-red">CANCELADA</span></td>
+                    <td><button class="btn btn-sm btn-outline" data-jump="historial">Historial</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. HISTORIAL DE ATENCIÓN -->
+        <section id="historial" class="view-section">
+          <div class="card">
+            <div class="patient-banner">
+              <div><strong>Paciente:</strong> Juan Marín Cardoso</div>
+              <div><strong>Documento:</strong> 1004626789</div>
+              <div><strong>EPS:</strong> Nueva EPS</div>
+            </div>
+
+            <h3>Historial de citas (Cronológico)</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Médico</th>
+                    <th>Consultorio</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>10/09/2026</td>
+                    <td>Dra. Camila Villa</td>
+                    <td>Cons. 101</td>
+                    <td><span class="badge badge-green">ATENDIDA</span></td>
+                  </tr>
+                  <tr>
+                    <td>10/10/2026</td>
+                    <td>Dr. Juan C. Villa</td>
+                    <td>Cons. 102</td>
+                    <td><span class="badge badge-green">ATENDIDA</span></td>
+                  </tr>
+                  <tr>
+                    <td>10/11/2026</td>
+                    <td>Dr. Alejandro Villa</td>
+                    <td>Cons. 103</td>
+                    <td><span class="badge badge-red">CANCELADA</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="notes-box">
+              <h4>Resumen de tratamientos y notas de evolución</h4>
+              <p><strong>10/09/2026 - Dra. Camila Villa:</strong> Paciente asiste a control general. Se evidencia evolución favorable de cuadro respiratorio previo. Se ajusta dosis de tratamiento y se recomienda hidratación constante.</p>
+              <p><strong>10/10/2026 - Dr. Juan C. Villa:</strong> Consulta de seguimiento. Signos vitales estables, evolución satisfactoria. Se indica control preventivo en seis meses.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. MÉDICOS Y CONSULTORIOS -->
+        <section id="medicos" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Lista de médicos activos</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Médico</th>
+                    <th>Especialidad</th>
+                    <th>Teléfono</th>
+                    <th>Consultorio asignado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Dra. Camila Villa</td>
+                    <td>Pediatría</td>
+                    <td>310-555-0101</td>
+                    <td>Cons. 101</td>
+                  </tr>
+                  <tr>
+                    <td>Dr. Juan C. Villa</td>
+                    <td>Medicina General</td>
+                    <td>310-555-0102</td>
+                    <td>Cons. 102</td>
+                  </tr>
+                  <tr>
+                    <td>Dr. Alejandro Villa</td>
+                    <td>Cardiología</td>
+                    <td>310-555-0103</td>
+                    <td>Cons. 103</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="mt-24">Consultorios disponibles</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Consultorio</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Cons. 101</td>
+                    <td>Piso 1, Ala Norte</td>
+                    <td><span class="badge badge-green">DISPONIBLE</span></td>
+                  </tr>
+                  <tr>
+                    <td>Cons. 102</td>
+                    <td>Piso 1, Ala Sur</td>
+                    <td><span class="badge badge-green">DISPONIBLE</span></td>
+                  </tr>
+                  <tr>
+                    <td>Cons. 103</td>
+                    <td>Piso 2, Ala Este</td>
+                    <td><span class="badge badge-red">OCUPADO</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. VIDEO DEMOSTRACIÓN DEL PROYECTO -->
+        <section id="video-demo" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Demostración de creación y funcionamiento — Clínica Elysarah</h3>
+            </div>
+            <p class="text-muted">
+              En esta sección se presenta la demostración aplicada del desarrollo web de Clínica Elysarah, partiendo del diseño de interfaces en Figma, su implementación en HTML, CSS y JavaScript, y su integración conceptual con la lógica en Java y la base de datos relacional en MySQL.
+            </p>
+
+            <!-- Aquí incrustaremos el enlace de YouTube/Drive cuando grabes el video -->
+            <div class="video-placeholder" id="contenedor-video">
+              <p><strong>Espacio preparado para el video de demostración</strong></p>
+              <p>Una vez subas tu video a YouTube (oculto o público) o Google Drive, pegaremos aquí el código <code>&lt;iframe&gt;</code> para que se reproduzca directamente dentro de la página.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
