@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elysarah · Citas Médicas</title>
+  <meta name="description" content="Elysarah: sistema web para la gestión de citas médicas de una clínica (prototipo académico)." />
+  <link rel="icon" type="image/png" href="img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============================== INICIO DE SESIÓN ============================== -->
+  <section id="vista-login" class="login">
+    <div class="login-panel">
+      <div class="marca">
+        <span class="marca-logo"><img src="img/logo-icono.png" alt="" /></span>
+        <div><strong>Elysarah</strong><span>Citas Médicas</span></div>
+      </div>
+      <div class="login-mensaje">
+        <h1>Atención médica organizada, pacientes mejor atendidos.</h1>
+        <p>Agenda citas sin cruces de horario, consulta la agenda de cada médico y lleva el historial de atención de cada paciente.</p>
+        <ul class="beneficios">
+          <li><span>✓</span> Validación de horarios, días hábiles y cruces</li>
+          <li><span>✓</span> Acceso por roles: administración, recepción y médicos</li>
+          <li><span>✓</span> Historial de atención con diagnósticos CIE-10</li>
+        </ul>
+      </div>
+      <small>Versión 2.0 · Prototipo académico · IBERO 2026</small>
+    </div>
+
+    <div class="login-form">
+      <form id="form-login" class="login-caja" novalidate>
+        <img src="img/logo-completo.png" alt="Elysarah Citas Médicas" class="login-logo" />
+        <h2>Bienvenido</h2>
+        <p class="texto-suave">Ingrese con uno de los usuarios de demostración.</p>
+
+        <div id="login-error" class="alerta alerta-error hidden" role="alert"></div>
+
+        <div class="campo">
+          <label for="login-usuario">Usuario</label>
+          <input type="text" id="login-usuario" autocomplete="username" placeholder="Ej. recepcion" />
+        </div>
+        <div class="campo">
+          <label for="login-clave">Contraseña</label>
+          <input type="password" id="login-clave" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primario btn-bloque">Iniciar sesión</button>
+
+        <details class="demo-usuarios">
+          <summary>Ver usuarios de demostración</summary>
+          <table>
+            <tr><th>Rol</th><th>Usuario</th><th>Contraseña</th></tr>
+            <tr><td>Administrador</td><td><button type="button" class="enlace" data-demo="admin">admin</button></td><td>Admin2026*</td></tr>
+            <tr><td>Recepción</td><td><button type="button" class="enlace" data-demo="recepcion">recepcion</button></td><td>Elysarah2026*</td></tr>
+            <tr><td>Médico</td><td><button type="button" class="enlace" data-demo="laura.gomez">laura.gomez</button></td><td>Elysarah2026*</td></tr>
+          </table>
+          <p>Haga clic en un usuario para llenar el formulario.</p>
+        </details>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================== APLICACIÓN ============================== -->
+  <div id="app" class="app hidden">
+
+    <aside class="menu-lateral" id="menu-lateral">
+      <div class="marca">
+        <span class="marca-logo"><img src="img/logo-icono.png" alt="" /></span>
+        <div><strong>Elysarah</strong><span>Citas Médicas</span></div>
+      </div>
+
+      <nav class="menu" id="menu">
+        <p class="menu-titulo">General</p>
+        <button class="menu-item activo" data-vista="panel" data-roles="ADMIN RECEPCION MEDICO">Panel principal</button>
+        <button class="menu-item" data-vista="citas" data-roles="ADMIN RECEPCION MEDICO"><span class="solo-medico">Mi agenda</span><span class="no-medico">Citas</span></button>
+        <button class="menu-item" data-vista="agendar" data-roles="ADMIN RECEPCION">Agendar cita</button>
+        <button class="menu-item" data-vista="pacientes" data-roles="ADMIN RECEPCION">Pacientes</button>
+        <button class="menu-item" data-vista="historial" data-roles="ADMIN MEDICO">Historial de atención</button>
+        <p class="menu-titulo" data-roles="ADMIN">Administración</p>
+        <button class="menu-item" data-vista="medicos" data-roles="ADMIN">Médicos y consultorios</button>
+        <p class="menu-titulo">Proyecto</p>
+        <button class="menu-item" data-vista="acerca" data-roles="ADMIN RECEPCION MEDICO">Novedades y proyecto</button>
+      </nav>
+
+      <button id="btn-salir" class="btn btn-salir">Cerrar sesión</button>
+    </aside>
+
+    <div class="principal">
+      <header class="barra">
+        <div class="barra-titulo">
+          <button id="btn-menu" class="btn-menu" aria-label="Abrir menú">☰</button>
+          <div>
+            <h1 id="titulo-vista">Panel principal</h1>
+            <p id="subtitulo-vista" class="texto-suave"></p>
+          </div>
+        </div>
+        <div class="usuario-chip">
+          <span class="avatar" id="usuario-iniciales">AD</span>
+          <div><strong id="usuario-nombre">Usuario</strong><span id="usuario-rol">Rol</span></div>
+        </div>
+      </header>
+
+      <main class="contenido">
+
+        <!-- PANEL -->
+        <section id="panel" class="vista activa">
+          <div class="bienvenida">
+            <div>
+              <h2 id="saludo">Hola</h2>
+              <p id="saludo-texto">Este es el resumen de la actividad de la clínica.</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-claro" data-ir="agendar" data-roles="ADMIN RECEPCION">+ Agendar cita</button>
+              <button class="btn btn-borde-claro" data-ir="pacientes" data-roles="ADMIN RECEPCION">Registrar paciente</button>
+            </div>
+          </div>
+
+          <div class="indicadores" id="indicadores"></div>
+
+          <div class="columnas">
+            <div class="tarjeta">
+              <div class="tarjeta-cabecera">
+                <h3 id="titulo-agenda">Agenda de hoy</h3>
+                <button class="btn btn-borde btn-pequeno" data-ir="citas">Ver todas</button>
+              </div>
+              <div id="agenda-dia"></div>
+            </div>
+            <div class="tarjeta">
+              <div class="tarjeta-cabecera"><h3>Próximas citas</h3></div>
+              <div id="proximas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CITAS -->
+        <section id="citas" class="vista">
+          <div class="tarjeta filtros">
+            <div class="campo"><label for="filtro-fecha">Fecha</label><input type="date" id="filtro-fecha" /></div>
+            <div class="campo"><label for="filtro-estado">Estado</label>
+              <select id="filtro-estado"><option value="">Todos</option><option>Programada</option><option>Atendida</option><option>Cancelada</option></select></div>
+            <div class="campo no-medico-bloque"><label for="filtro-medico">Médico</label><select id="filtro-medico"></select></div>
+            <div class="campo"><label for="filtro-texto">Paciente</label><input type="search" id="filtro-texto" placeholder="Nombre o documento" /></div>
+            <button class="btn btn-borde" id="btn-limpiar-filtros">Limpiar</button>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-cabecera">
+              <h3 id="conteo-citas">Citas</h3>
+              <button class="btn btn-primario" data-ir="agendar" data-roles="ADMIN RECEPCION">+ Agendar cita</button>
+            </div>
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Médico</th><th>Consultorio</th><th>Estado</th><th class="derecha">Acciones</th></tr></thead>
+                <tbody id="tabla-citas"></tbody>
+              </table>
+            </div>
+            <p id="citas-vacio" class="vacio hidden">No hay citas con los filtros seleccionados.</p>
+          </div>
+        </section>
+
+        <!-- AGENDAR -->
+        <section id="agendar" class="vista">
+          <div class="columnas columnas-formulario">
+            <form id="form-cita" class="tarjeta" novalidate>
+              <div class="tarjeta-cabecera"><h3>Agendar nueva cita</h3></div>
+              <div id="cita-error" class="alerta alerta-error hidden" role="alert"></div>
+              <div class="rejilla">
+                <div class="campo ancho"><label for="cita-paciente">Paciente *</label><select id="cita-paciente"></select></div>
+                <div class="campo ancho"><label for="cita-medico">Médico *</label><select id="cita-medico"></select></div>
+                <div class="campo ancho"><label>Consultorio</label><div id="cita-consultorio" class="dato-fijo">Se asigna según el médico</div></div>
+                <div class="campo"><label for="cita-fecha">Fecha *</label><input type="date" id="cita-fecha" /></div>
+                <div class="campo"><label for="cita-hora">Hora de inicio *</label><input type="time" id="cita-hora" min="08:00" max="16:00" step="300" /></div>
+                <div class="campo"><label for="cita-duracion">Duración</label>
+                  <select id="cita-duracion"><option value="20">20 minutos</option><option value="30" selected>30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select></div>
+                <div class="campo ancho"><label for="cita-motivo">Motivo de la consulta</label><input type="text" id="cita-motivo" maxlength="200" placeholder="Ej. Control general" /></div>
+              </div>
+              <div class="pie-formulario">
+                <button type="button" class="btn btn-borde" data-ir="citas">Cancelar</button>
+                <button type="submit" class="btn btn-primario">Agendar cita</button>
+              </div>
+            </form>
+            <div class="tarjeta reglas">
+              <h3>Reglas de agendamiento</h3>
+              <ul>
+                <li>Atención de <strong>lunes a viernes</strong>.</li>
+                <li>Horario: <strong>8:00 a. m. a 12:00 m.</strong> y <strong>2:00 p. m. a 4:00 p. m.</strong></li>
+                <li>La cita debe quedar completa dentro de una jornada.</li>
+                <li>No se agendan citas en el pasado.</li>
+                <li>El médico, el consultorio y el paciente no pueden tener otra cita que se cruce.</li>
+                <li>Cada médico atiende en su consultorio asignado.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- PACIENTES -->
+        <section id="pacientes" class="vista">
+          <div class="columnas columnas-formulario">
+            <div class="tarjeta">
+              <div class="tarjeta-cabecera">
+                <h3 id="conteo-pacientes">Pacientes</h3>
+                <input type="search" id="buscar-paciente" class="buscador" placeholder="Buscar por nombre o documento" />
+              </div>
+              <div class="tabla-contenedor">
+                <table class="tabla">
+                  <thead><tr><th>Documento</th><th>Paciente</th><th>Edad</th><th>Teléfono</th><th>EPS</th><th class="derecha">Acciones</th></tr></thead>
+                  <tbody id="tabla-pacientes"></tbody>
+                </table>
+              </div>
+            </div>
+            <form id="form-paciente" class="tarjeta" novalidate>
+              <div class="tarjeta-cabecera"><h3>Registrar paciente</h3></div>
+              <div id="paciente-error" class="alerta alerta-error hidden" role="alert"></div>
+              <div class="campo"><label for="pac-tipo">Tipo de documento *</label>
+                <select id="pac-tipo"><option value="CC">Cédula de ciudadanía</option><option value="TI">Tarjeta de identidad</option><option value="RC">Registro civil</option><option value="CE">Cédula de extranjería</option><option value="PPT">Permiso por protección temporal</option></select></div>
+              <div class="campo"><label for="pac-doc">Número de documento *</label><input type="text" id="pac-doc" inputmode="numeric" maxlength="15" /></div>
+              <div class="campo"><label for="pac-nombres">Nombres *</label><input type="text" id="pac-nombres" maxlength="60" /></div>
+              <div class="campo"><label for="pac-apellidos">Apellidos *</label><input type="text" id="pac-apellidos" maxlength="60" /></div>
+              <div class="campo"><label for="pac-nacimiento">Fecha de nacimiento</label><input type="date" id="pac-nacimiento" /></div>
+              <div class="campo"><label for="pac-tel">Teléfono</label><input type="tel" id="pac-tel" inputmode="numeric" maxlength="10" placeholder="3001234567" /></div>
+              <div class="campo"><label for="pac-eps">EPS</label>
+                <select id="pac-eps"><option>Nueva EPS</option><option>Sura</option><option>Sanitas</option><option>Salud Total</option><option>Compensar</option><option>Coosalud</option><option>Particular</option></select></div>
+              <button type="submit" class="btn btn-primario btn-bloque">Guardar paciente</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- HISTORIAL -->
+        <section id="historial" class="vista">
+          <div class="tarjeta filtros">
+            <div class="campo ancho"><label for="hist-paciente">Paciente</label><select id="hist-paciente"></select></div>
+          </div>
+
+          <form id="form-atencion" class="tarjeta hidden" novalidate>
+            <div class="tarjeta-cabecera">
+              <h3>Registrar atención</h3>
+              <span id="atencion-cita" class="texto-suave"></span>
+            </div>
+            <div id="atencion-error" class="alerta alerta-error hidden" role="alert"></div>
+            <div class="campo"><label for="at-sintomas">Síntomas referidos *</label><textarea id="at-sintomas" rows="2" maxlength="400"></textarea></div>
+            <div class="campo"><label for="at-diagnostico">Diagnóstico (CIE-10) *</label>
+              <input type="text" id="at-diagnostico" list="lista-cie10" maxlength="200" placeholder="Escriba el código o el nombre: K29, gastritis, migraña…" autocomplete="off" />
+              <datalist id="lista-cie10"></datalist></div>
+            <div class="campo"><label for="at-tratamiento">Tratamiento / indicaciones *</label><textarea id="at-tratamiento" rows="2" maxlength="400"></textarea></div>
+            <div class="campo"><label for="at-observaciones">Observaciones</label><textarea id="at-observaciones" rows="2" maxlength="400"></textarea></div>
+            <div class="pie-formulario">
+              <button type="button" class="btn btn-borde" id="btn-cancelar-atencion">Cancelar</button>
+              <button type="submit" class="btn btn-acento">Guardar y finalizar cita</button>
+            </div>
+          </form>
+
+          <div class="tarjeta">
+            <div id="hist-cabecera" class="banda-paciente"></div>
+            <div id="hist-linea" class="linea-tiempo"></div>
+          </div>
+        </section>
+
+        <!-- MÉDICOS Y CONSULTORIOS -->
+        <section id="medicos" class="vista">
+          <div class="tarjeta">
+            <div class="tarjeta-cabecera"><h3>Médicos</h3></div>
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <thead><tr><th>Médico</th><th>Especialidad</th><th>Licencia</th><th>Consultorio</th><th>Teléfono</th></tr></thead>
+                <tbody id="tabla-medicos"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="tarjeta">
+            <div class="tarjeta-cabecera"><h3>Consultorios</h3></div>
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <thead><tr><th>Consultorio</th><th>Piso</th><th>Sede</th><th>Médico asignado</th><th>Ahora</th></tr></thead>
+                <tbody id="tabla-consultorios"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOVEDADES Y PROYECTO -->
+        <section id="acerca" class="vista">
+          <div class="columnas">
+            <div class="tarjeta">
+              <div class="tarjeta-cabecera"><h3>Novedades de la versión 2.0</h3><span class="etiqueta">Sprint 3 · diciembre 2026</span></div>
+              <ul class="novedades">
+                <li><strong>Nueva identidad visual:</strong> logo y colores de Elysarah.</li>
+                <li><strong>Inicio de sesión con roles:</strong> administración, recepción y médicos ven solo lo que les corresponde.</li>
+                <li><strong>Agendamiento con validaciones:</strong> fecha, días hábiles, horario de 8 a 12 y de 2 a 4, y cruces de médico, consultorio y paciente.</li>
+                <li><strong>Consultorio asignado</strong> a cada médico, en dos sedes (Norte y Sur).</li>
+                <li><strong>Historial por paciente</strong> y registro de la atención con catálogo de diagnósticos CIE-10.</li>
+                <li><strong>Cancelar y atender citas</strong>; una cita solo se atiende desde su fecha.</li>
+                <li><strong>Pacientes:</strong> búsqueda y validación de documento repetido y teléfono.</li>
+                <li><strong>Indicadores calculados</strong> a partir de las citas reales.</li>
+                <li><strong>Los datos se conservan</strong> en el navegador al recargar la página.</li>
+              </ul>
+            </div>
+            <div class="tarjeta">
+              <div class="tarjeta-cabecera"><h3>Sobre el proyecto</h3></div>
+              <p class="texto-suave">Prototipo web del sistema de gestión de citas médicas Elysarah, desarrollado con HTML, CSS y JavaScript a partir de los wireframes en Figma. Los datos son ficticios y se guardan solo en este navegador.</p>
+              <div class="enlaces">
+                <a class="btn btn-borde" href="https://laiberocol-my.sharepoint.com/:v:/g/personal/aortizj2_estudiante_ibero_edu_co/IQADBM5nRPu3TIiZBsPxhT_SAdrtGIw7HmfgHSYJF5m6CUM?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=ctgbvI" target="_blank" rel="noopener noreferrer">Video de demostración (v1)</a>
+                <a class="btn btn-borde" href="https://github.com/Aurora360-B/clinica-elysarah-web" target="_blank" rel="noopener noreferrer">Repositorio del sitio</a>
+                <a class="btn btn-borde" href="https://github.com/Aurora360-B/Proyecto-de-Software/tree/Implementacion_Fase3" target="_blank" rel="noopener noreferrer">Versión completa con Java y MySQL</a>
+              </div>
+              <div class="zona-reset">
+                <p class="texto-suave">¿Quiere volver a los datos iniciales de demostración?</p>
+                <button class="btn btn-peligro" id="btn-restablecer">Restablecer datos de demostración</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
